@@ -12,7 +12,7 @@
 
 </div>
 
-https://github.com/user-attachments/assets/6b2bac52-0c5e-4618-a26d-d4665d64a012
+https://github.com/user-attachments/assets/10a6cc52-f93b-441c-90ba-c622f213d009
 
 <p align="center">
   <strong>▶ 100-second walkthrough</strong> &nbsp;·&nbsp; 1440×900 &nbsp;·&nbsp; H.264 &nbsp;·&nbsp; no audio
