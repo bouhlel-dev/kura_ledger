@@ -1,0 +1,24 @@
+{
+  "name": "@kura/ui-theme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generates Kura's Material Design 3 theme from one seed colour.",
+  "main": "tokens.js",
+  "exports": {
+    ".": "./tokens.js",
+    "./theme.css": "./theme.css",
+    "./tokens.js": "./tokens.js"
+  },
+  "files": [
+    "tokens.js",
+    "generate.mjs",
+    "theme.css"
+  ],
+  "scripts": {
+    "build": "node generate.mjs"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "^0.3.0"
+  }
+}

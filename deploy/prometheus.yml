@@ -1,0 +1,19 @@
+# Prometheus scrape configuration for the Compose `observability` profile.
+#
+# The API and the worker expose their metrics on the internal compose network;
+# neither endpoint is published by the web server.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: kura-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8080"]
+
+  - job_name: kura-worker
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["worker:9091"]

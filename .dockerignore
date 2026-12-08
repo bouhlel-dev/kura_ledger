@@ -1,0 +1,16 @@
+# Build context for the Kura images. Keep the context small and free of
+# secrets: these files are sent to the Docker daemon on every build.
+
+.git
+.gitignore
+node_modules
+**/node_modules
+web/dist
+.screenshots
+.tmp
+*.test
+*.out
+coverage.*
+.env
+.env.local
+.env.*.local

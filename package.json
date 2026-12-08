@@ -1,0 +1,17 @@
+{
+  "name": "kura",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kura — a self-hosted double-entry payments ledger.",
+  "workspaces": [
+    "packages/*",
+    "web"
+  ],
+  "scripts": {
+    "theme": "npm run build --workspace @kura/ui-theme",
+    "dev": "npm run dev --workspace @kura/web",
+    "build": "npm run theme && npm run build --workspace @kura/web",
+    "preview": "npm run preview --workspace @kura/web",
+    "typecheck": "npm run typecheck --workspace @kura/web"
+  }
+}

@@ -1,0 +1,131 @@
+# A self-contained Kura deployment: PostgreSQL, the API, the worker and the web
+# dashboard. Copy .env.example to .env to change the host ports or credentials,
+# then `docker compose up --build`.
+#
+# Add the optional `observability` profile to run Prometheus and Grafana too:
+#   docker compose --profile observability up --build
+
+name: kura
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${KURA_POSTGRES_USER:-kura}
+      POSTGRES_PASSWORD: ${KURA_POSTGRES_PASSWORD:-kura}
+      POSTGRES_DB: ${KURA_POSTGRES_DB:-kura}
+    volumes:
+      - kura-pgdata:/var/lib/postgresql/data
+    ports:
+      - "${KURA_POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      KURA_ADDR: ":8080"
+      KURA_DATABASE_URL: postgres://${KURA_POSTGRES_USER:-kura}:${KURA_POSTGRES_PASSWORD:-kura}@postgres:5432/${KURA_POSTGRES_DB:-kura}?sslmode=disable
+      KURA_MIGRATE: "true"
+      KURA_LOG_LEVEL: ${KURA_LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${KURA_API_PORT:-8081}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["/usr/local/bin/kura-worker"]
+    environment:
+      KURA_DATABASE_URL: postgres://${KURA_POSTGRES_USER:-kura}:${KURA_POSTGRES_PASSWORD:-kura}@postgres:5432/${KURA_POSTGRES_DB:-kura}?sslmode=disable
+      KURA_MIGRATE: "false"
+      KURA_METRICS_ADDR: ":9091"
+      KURA_LOG_LEVEL: ${KURA_LOG_LEVEL:-info}
+      KURA_WORKER_POLL_INTERVAL_MS: ${KURA_WORKER_POLL_INTERVAL_MS:-1000}
+      KURA_WEBHOOK_MAX_ATTEMPTS: ${KURA_WEBHOOK_MAX_ATTEMPTS:-8}
+      KURA_WEBHOOK_TIMEOUT_SECONDS: ${KURA_WEBHOOK_TIMEOUT_SECONDS:-10}
+    depends_on:
+      # Wait for the API to migrate and seed the database before draining it.
+      api:
+        condition: service_healthy
+    ports:
+      - "${KURA_WORKER_METRICS_PORT:-9091}:9091"
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${KURA_WEB_PORT:-8088}:80"
+    healthcheck:
+      # 127.0.0.1, not localhost: nginx listens on IPv4 only and localhost can
+      # resolve to ::1 inside the container.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["observability"]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - kura-prom-data:/prometheus
+    ports:
+      - "${KURA_PROMETHEUS_PORT:-9095}:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    profiles: ["observability"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${KURA_GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${KURA_GRAFANA_PASSWORD:-kura}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Anonymous viewers make the provisioned dashboard easy to share on a
+      # trusted network; the admin login still exists for editing.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/kura.json
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/etc/grafana/dashboards:ro
+      - kura-grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "${KURA_GRAFANA_PORT:-9096}:3000"
+    restart: unless-stopped
+
+volumes:
+  kura-pgdata:
+  kura-prom-data:
+  kura-grafana-data:

@@ -1,0 +1,22 @@
+# Go
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+
+# Node / web
+node_modules/
+web/dist/
+docs-site/build/
+docs-site/.docusaurus/
+
+# Env and secrets
+.env
+.env.local
+*.pem
+
+# Tooling
+.tmp/
+.screenshots/
+.DS_Store
