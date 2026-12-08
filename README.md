@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/10a6cc52-f93b-441c-90ba-c622f213d009
   <br>
   <a href="https://cdn.jsdelivr.net/gh/bouhlel-dev/kura_ledger@main/docs/walkthrough.mp4">Stream in a new tab</a>
   &nbsp;·&nbsp;
-  <a href="docs/walkthrough.mp4">Download the MP4</a>
+  <a href="https://github.com/bouhlel-dev/kura_ledger/raw/main/docs/walkthrough.mp4">Download the MP4</a>
 </p>
 
 ---
