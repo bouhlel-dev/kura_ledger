@@ -12,11 +12,14 @@
 
 </div>
 
-[![Kura walkthrough — click to play](screenshots/01-home.png)](docs/walkthrough.mp4)
+https://github.com/user-attachments/assets/6b2bac52-0c5e-4618-a26d-d4665d64a012
 
 <p align="center">
-  <a href="docs/walkthrough.mp4"><strong>▶ Watch the 100-second walkthrough</strong></a>
-  &nbsp;·&nbsp; 1440×900, H.264, no audio &nbsp;·&nbsp; <code>docs/walkthrough.mp4</code>
+  <strong>▶ 100-second walkthrough</strong> &nbsp;·&nbsp; 1440×900 &nbsp;·&nbsp; H.264 &nbsp;·&nbsp; no audio
+  <br>
+  <a href="https://cdn.jsdelivr.net/gh/bouhlel-dev/kura_ledger@main/docs/walkthrough.mp4">Stream in a new tab</a>
+  &nbsp;·&nbsp;
+  <a href="docs/walkthrough.mp4">Download the MP4</a>
 </p>
 
 ---
